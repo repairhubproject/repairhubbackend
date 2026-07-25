@@ -1,0 +1,262 @@
+### RepairHub API — runnable examples for every endpoint (VS Code REST Client format)
+### Full documentation (shapes, errors, lifecycles): api/doc.md
+### Replace {{token}} values with real JWTs from the auth responses.
+
+@base = http://localhost:4000/api
+
+### Health check
+GET {{base}}/health
+
+### Register a customer
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Ada Customer",
+  "email": "ada@example.com",
+  "phone": "+2348012345678",
+  "password": "password123",
+  "role": "customer"
+}
+
+### Register a technician
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Tunde Technician",
+  "email": "tunde@example.com",
+  "password": "password123",
+  "role": "technician"
+}
+
+### Login (admin is seeded from .env: admin@repairhub.ng / Admin123!)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@repairhub.ng",
+  "password": "Admin123!"
+}
+
+### Current user
+GET {{base}}/auth/me
+Authorization: Bearer {{customer_token}}
+
+### List categories
+GET {{base}}/categories
+
+### Admin: add a category
+POST {{base}}/categories
+Content-Type: application/json
+Authorization: Bearer {{admin_token}}
+
+{ "name": "Solar Systems" }
+
+### Technician: create/update service profile
+PUT {{base}}/technicians/me
+Content-Type: application/json
+Authorization: Bearer {{technician_token}}
+
+{
+  "bio": "Phone repair specialist, 5 years experience",
+  "skills": "screen replacement, battery, water damage",
+  "address": "Ikeja, Lagos",
+  "lat": 6.6018,
+  "lng": 3.3515,
+  "service_radius_km": 25,
+  "base_fee": 2000,
+  "id_document_url": "https://res.cloudinary.com/your-cloud/id-card.jpg",
+  "category_ids": [1]
+}
+
+### Admin: pending verification queue
+GET {{base}}/admin/technicians?status=pending
+Authorization: Bearer {{admin_token}}
+
+### Admin: approve technician (id from the queue)
+PATCH {{base}}/admin/technicians/1/verify
+Content-Type: application/json
+Authorization: Bearer {{admin_token}}
+
+{ "decision": "approved" }
+
+### Technician: my own profile
+GET {{base}}/technicians/me
+Authorization: Bearer {{technician_token}}
+
+### Public technician profile with reviews
+GET {{base}}/technicians/1
+
+### Auto-locate the caller from their IP (city-level, no permission needed)
+GET {{base}}/geo/locate
+
+### Geocode a text address to coordinates
+GET {{base}}/geo/geocode?q=Yaba Lagos
+
+### Search technicians near a location (explicit coordinates)
+GET {{base}}/technicians?category=smartphones&lat=6.45&lng=3.39
+
+### Search technicians with NO coordinates — auto-centers on your IP location
+GET {{base}}/technicians?category=smartphones
+
+### Customer: create a repair request
+POST {{base}}/requests
+Content-Type: application/json
+Authorization: Bearer {{customer_token}}
+
+{
+  "category_id": 1,
+  "title": "Cracked iPhone 12 screen",
+  "description": "Dropped it, screen shattered but phone still works.",
+  "photos": ["https://res.cloudinary.com/your-cloud/crack1.jpg"],
+  "address": "Yaba, Lagos",
+  "lat": 6.5095,
+  "lng": 3.3711
+}
+
+### Customer: my repair requests
+GET {{base}}/requests/mine
+Authorization: Bearer {{customer_token}}
+
+### Repair request detail
+GET {{base}}/requests/1
+Authorization: Bearer {{customer_token}}
+
+### Customer: cancel an open request
+PATCH {{base}}/requests/1/cancel
+Authorization: Bearer {{customer_token}}
+
+### Technician: available requests
+GET {{base}}/requests/available
+Authorization: Bearer {{technician_token}}
+
+### Technician: submit a quotation for request 1
+POST {{base}}/requests/1/quotations
+Content-Type: application/json
+Authorization: Bearer {{technician_token}}
+
+{
+  "amount": 35000,
+  "message": "Original screen, same-day fix",
+  "estimated_days": 1
+}
+
+### Customer: compare quotations for request 1
+GET {{base}}/requests/1/quotations
+Authorization: Bearer {{customer_token}}
+
+### Technician: withdraw a pending quotation
+POST {{base}}/quotations/1/withdraw
+Authorization: Bearer {{technician_token}}
+
+### Customer: accept quotation 1 (creates booking)
+POST {{base}}/quotations/1/accept
+Content-Type: application/json
+Authorization: Bearer {{customer_token}}
+
+{ "scheduled_at": "2026-07-20T10:00:00Z" }
+
+### Technician: update job status
+PATCH {{base}}/bookings/1/status
+Content-Type: application/json
+Authorization: Bearer {{technician_token}}
+
+{ "status": "in_progress", "note": "Screen ordered, starting repair" }
+
+### Technician: mark completed
+PATCH {{base}}/bookings/1/status
+Content-Type: application/json
+Authorization: Bearer {{technician_token}}
+
+{ "status": "completed", "note": "Screen replaced and tested" }
+
+### My bookings (works for customer or technician token)
+GET {{base}}/bookings/mine
+Authorization: Bearer {{customer_token}}
+
+### Booking detail (job updates + warranty + payment)
+GET {{base}}/bookings/1
+Authorization: Bearer {{customer_token}}
+
+### Technician: issue 30-day warranty
+POST {{base}}/bookings/1/warranty
+Content-Type: application/json
+Authorization: Bearer {{technician_token}}
+
+{ "duration_days": 30, "terms": "Covers screen defects, not new physical damage" }
+
+### Customer: initialize payment
+POST {{base}}/payments/bookings/1/initialize
+Authorization: Bearer {{customer_token}}
+
+### Customer: verify payment (use reference from initialize response)
+GET {{base}}/payments/verify/RH-1-1234567890
+Authorization: Bearer {{customer_token}}
+
+### Technician: wallet balance
+GET {{base}}/wallet
+Authorization: Bearer {{technician_token}}
+
+### Banks list (for payout form)
+GET {{base}}/payments/banks
+Authorization: Bearer {{technician_token}}
+
+### Technician: verify bank account (Paystack account resolution)
+POST {{base}}/technicians/me/bank
+Content-Type: application/json
+Authorization: Bearer {{technician_token}}
+
+{ "bank_code": "058", "account_number": "0123456789" }
+
+### Technician: withdraw payout (Paystack Transfer; requires verified bank)
+POST {{base}}/wallet/withdraw
+Content-Type: application/json
+Authorization: Bearer {{technician_token}}
+
+{ "amount": 10000 }
+
+### Get a signed Cloudinary upload signature (client uploads directly to Cloudinary)
+POST {{base}}/uploads/signature
+Authorization: Bearer {{customer_token}}
+
+### Register an FCM device token for push notifications
+POST {{base}}/notifications/devices
+Content-Type: application/json
+Authorization: Bearer {{customer_token}}
+
+{ "token": "<fcm-device-token>", "platform": "android" }
+
+### Customer: review the completed repair
+POST {{base}}/reviews/bookings/1
+Content-Type: application/json
+Authorization: Bearer {{customer_token}}
+
+{ "rating": 5, "comment": "Fast and professional!" }
+
+### Customer: warranty history
+GET {{base}}/warranties/mine
+Authorization: Bearer {{customer_token}}
+
+### Notifications
+GET {{base}}/notifications
+Authorization: Bearer {{technician_token}}
+
+### Mark one notification read
+PATCH {{base}}/notifications/1/read
+Authorization: Bearer {{technician_token}}
+
+### Mark all notifications read
+PATCH {{base}}/notifications/read-all
+Authorization: Bearer {{technician_token}}
+
+### Mock checkout page (mock mode only — replace with your reference)
+GET {{base}}/payments/mock-checkout/RH-1-1234567890
+
+### Admin: all users
+GET {{base}}/admin/users
+Authorization: Bearer {{admin_token}}
+
+### Admin: analytics
+GET {{base}}/admin/analytics
+Authorization: Bearer {{admin_token}}

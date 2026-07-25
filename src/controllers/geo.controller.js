@@ -1,5 +1,5 @@
 import { ApiError, asyncH } from '../middleware/error.js';
-import { geocodeAddress, locateByIp } from '../utils/geocode.js';
+import { geocodeAddress, reverseGeocode, locateByIp } from '../utils/geocode.js';
 
 // GET /api/geo/locate — approximate the caller's location from their IP.
 // City-level accuracy; frontends should prefer the device GPS and use this
@@ -17,4 +17,13 @@ export const geocode = asyncH(async (req, res) => {
   const location = await geocodeAddress(q);
   if (!location) throw new ApiError(404, `Could not geocode "${q}"`);
   res.json({ location: { ...location, source: 'geocoded' } });
+});
+
+// GET /api/geo/reverse?lat=<lat>&lng=<lng> — turn coordinates into an address.
+export const reverse = asyncH(async (req, res) => {
+  const { lat, lng } = req.query;
+  if (lat == null || lng == null) throw new ApiError(400, 'Query parameters "lat" and "lng" are required');
+  const location = await reverseGeocode(lat, lng);
+  if (!location) throw new ApiError(404, `Could not resolve an address for ${lat},${lng}`);
+  res.json({ location: { ...location, source: 'reverse' } });
 });

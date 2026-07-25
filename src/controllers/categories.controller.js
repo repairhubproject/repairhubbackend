@@ -18,4 +18,3 @@ export const createCategory = asyncH(async (req, res) => {
   );
   res.status(201).json({ category: rows[0] });
 });
-

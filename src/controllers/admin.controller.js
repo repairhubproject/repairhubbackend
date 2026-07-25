@@ -64,4 +64,3 @@ export const analytics = asyncH(async (req, res) => {
     top_categories: topCategories.rows,
   });
 });
-

@@ -39,6 +39,36 @@ export async function geocodeAddress(query) {
   }
 }
 
+// Reverse-geocoding: coordinates -> human-readable address. Used to fill the
+// address field after the browser hands us precise GPS coordinates.
+const reverseCache = new Map();
+
+export async function reverseGeocode(lat, lng) {
+  if (lat == null || lng == null || Number.isNaN(Number(lat)) || Number.isNaN(Number(lng))) return null;
+  if (isTest) return { display_name: `Lagos, Nigeria (mock ${lat},${lng})` };
+
+  const key = `${Number(lat).toFixed(5)},${Number(lng).toFixed(5)}`;
+  if (reverseCache.has(key)) return reverseCache.get(key);
+  try {
+    let url;
+    const headers = {};
+    if (LOCATIONIQ_KEY) {
+      url = `https://us1.locationiq.com/v1/reverse?key=${LOCATIONIQ_KEY}&format=json&lat=${lat}&lon=${lng}`;
+    } else {
+      url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`;
+      headers['User-Agent'] = 'RepairHub/1.0 (capstone project)'; // required by Nominatim policy
+    }
+    const res = await fetch(url, { headers });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const hit = data && data.display_name ? { display_name: data.display_name } : null;
+    reverseCache.set(key, hit);
+    return hit;
+  } catch {
+    return null;
+  }
+}
+
 const PRIVATE_IP = /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|::1$|fc|fe80)/i;
 
 export async function locateByIp(ip) {
