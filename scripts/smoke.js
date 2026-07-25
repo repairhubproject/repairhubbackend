@@ -62,7 +62,13 @@ async function main() {
       body: { name: 'Tunde Technician', email: 'tunde@test.ng', password: 'password123', role: 'technician' },
     });
     check('register technician', r.status === 201 && r.data.token, r.data);
+    check('technician signup creates pending profile',
+      r.data.profile?.verification_status === 'pending', r.data);
     const tech = r.data.token;
+
+    r = await api('GET', '/notifications', { token: tech });
+    check('technician notified that verification is pending',
+      r.status === 200 && r.data.notifications.some((n) => n.type === 'verification'), r.data);
 
     r = await api('POST', '/auth/register', {
       body: { name: 'Ada Again', email: 'ada@test.ng', password: 'password123' },
@@ -72,6 +78,15 @@ async function main() {
     r = await api('POST', '/auth/login', { body: { email: 'admin@repairhub.ng', password: 'Admin123!' } });
     check('admin login', r.status === 200 && r.data.user.role === 'admin', r.data);
     const admin = r.data.token;
+
+    // Signup alone must reach the queue and the admins — before any profile edit.
+    r = await api('GET', '/admin/technicians?status=pending', { token: admin });
+    check('signup alone puts technician in verification queue',
+      r.status === 200 && r.data.technicians.length === 1, r.data);
+
+    r = await api('GET', '/notifications', { token: admin });
+    check('admin notified of technician signup',
+      r.status === 200 && r.data.notifications.some((n) => n.type === 'technician_signup'), r.data);
 
     // 3. Categories
     r = await api('GET', '/categories');

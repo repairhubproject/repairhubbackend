@@ -40,3 +40,22 @@ export async function notify(userId, type, title, body) {
     console.error('Notification fan-out error:', err.message);
   }
 }
+
+// Announces a technician to the verification queue: the technician learns they
+// are pending, every admin gets an item to action. Used at signup, and by
+// scripts/notify-pending-technicians.js for profiles that predate that.
+// Delivery must never fail the request that triggered it.
+export async function announceTechnicianSignup(user) {
+  try {
+    await notify(user.id, 'verification', 'Verification pending',
+      'Your technician account is awaiting verification. Complete your profile '
+      + '(skills, service area and ID document) so our team can approve you.');
+    const admins = await db.query(`SELECT id FROM users WHERE role = 'admin'`);
+    for (const a of admins.rows) {
+      await notify(a.id, 'technician_signup', 'New technician awaiting verification',
+        `${user.name} (${user.email}) signed up as a technician and is pending verification.`);
+    }
+  } catch (err) {
+    console.error('Technician signup notification failed:', err.message);
+  }
+}

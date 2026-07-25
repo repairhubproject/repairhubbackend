@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import db from '../config/db.js';
 import { ApiError, asyncH } from '../middleware/error.js';
 import { signToken } from '../middleware/auth.js';
+import { announceTechnicianSignup } from '../utils/notify.js';
 
 const publicUser = (u) => ({
   id: u.id, name: u.name, email: u.email, phone: u.phone, role: u.role, created_at: u.created_at,
@@ -23,7 +24,25 @@ export const register = asyncH(async (req, res) => {
   );
   const user = rows[0];
   await db.query('INSERT INTO wallets (user_id) VALUES ($1)', [user.id]);
-  res.status(201).json({ token: signToken(user), user: publicUser(user) });
+
+  // Technicians get their profile row up front so they enter the admin
+  // verification queue at signup rather than only after PUT /api/technicians/me.
+  let profile = null;
+  if (role === 'technician') {
+    const created = await db.query(
+      `INSERT INTO technician_profiles (user_id) VALUES ($1)
+       ON CONFLICT (user_id) DO NOTHING RETURNING *`,
+      [user.id]
+    );
+    profile = created.rows[0] || null;
+    await announceTechnicianSignup(user);
+  }
+
+  res.status(201).json({
+    token: signToken(user),
+    user: publicUser(user),
+    ...(profile ? { profile } : {}),
+  });
 });
 
 // POST /api/auth/login
