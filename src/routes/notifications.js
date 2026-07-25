@@ -12,3 +12,4 @@ router.patch('/read-all', auth(), markAllRead);
 router.patch('/:id/read', auth(), markRead);
 
 export default router;
+

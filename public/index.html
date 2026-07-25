@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepairHub API</title>
+<meta name="description" content="RepairHub — Trusted Repair Services Marketplace. Backend API reference.">
+<style>
+  :root{
+    --bg:#ffffff; --bg-alt:#f6f7f9; --bg-code:#f2f4f7; --fg:#16181d; --fg-mut:#5c6370;
+    --line:#e3e6ea; --accent:#2563eb; --get:#0d8050; --post:#1f6feb; --put:#9a6700;
+    --patch:#8250df; --del:#cf222e; --pill:#eef1f5;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0f1115; --bg-alt:#151922; --bg-code:#11151d; --fg:#e6e9ef; --fg-mut:#9aa3b2;
+      --line:#242a35; --accent:#6ea8fe; --get:#3fb950; --post:#58a6ff; --put:#d29922;
+      --patch:#bc8cff; --del:#f85149; --pill:#1b2130;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+       font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  code,pre{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  header{border-bottom:1px solid var(--line);background:var(--bg-alt);padding:28px 24px}
+  .wrap{max-width:1180px;margin:0 auto}
+  header h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}
+  header p{margin:0;color:var(--fg-mut)}
+  .baseurl{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .baseurl span{color:var(--fg-mut);font-size:13px}
+  .baseurl code{background:var(--bg-code);border:1px solid var(--line);border-radius:6px;
+                padding:6px 10px;font-size:13px;word-break:break-all}
+
+  .layout{max-width:1180px;margin:0 auto;display:flex;gap:32px;padding:24px}
+  nav{width:230px;flex:none;position:sticky;top:24px;align-self:flex-start;max-height:calc(100vh - 48px);overflow:auto}
+  nav h4{margin:16px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--fg-mut)}
+  nav a{display:block;padding:3px 0;font-size:13.5px;color:var(--fg)}
+  main{flex:1;min-width:0}
+
+  section{margin-bottom:40px;scroll-margin-top:16px}
+  section>h2{margin:0 0 4px;font-size:20px;border-bottom:1px solid var(--line);padding-bottom:8px}
+  section>p.lead{color:var(--fg-mut);margin:8px 0 16px}
+
+  details.ep{border:1px solid var(--line);border-radius:8px;margin-bottom:10px;background:var(--bg-alt);overflow:hidden;scroll-margin-top:16px}
+  details.ep>summary{cursor:pointer;padding:11px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;list-style:none}
+  details.ep>summary::-webkit-details-marker{display:none}
+  details.ep>summary:hover{background:var(--pill)}
+  details.ep[open]>summary{border-bottom:1px solid var(--line)}
+  .m{font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 7px;border-radius:4px;color:#fff;flex:none}
+  .m.get{background:var(--get)} .m.post{background:var(--post)} .m.put{background:var(--put)}
+  .m.patch{background:var(--patch)} .m.del{background:var(--del)}
+  .url{font-size:13px;word-break:break-all}
+  .url .b{color:var(--fg-mut)}
+  .url .p{font-weight:600}
+  .role{font-size:11px;padding:2px 7px;border-radius:99px;background:var(--pill);color:var(--fg-mut);flex:none}
+  .sum{color:var(--fg-mut);font-size:13px;width:100%}
+  @media(min-width:900px){.sum{width:auto;margin-left:auto;text-align:right}}
+  .ep .body{padding:14px}
+  .ep .body p{margin:0 0 12px}
+  .ep h5{margin:14px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-mut)}
+  .ep h5:first-child{margin-top:0}
+  pre{background:var(--bg-code);border:1px solid var(--line);border-radius:6px;padding:11px 13px;
+      overflow-x:auto;font-size:12.5px;margin:0}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--fg-mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+  td code{background:var(--bg-code);padding:1px 5px;border-radius:4px;font-size:12.5px}
+  .errs{font-size:13px;color:var(--fg-mut)}
+  ul.plain{margin:0 0 12px;padding-left:20px}
+  ul.plain li{margin:3px 0}
+  .note{border-left:3px solid var(--accent);background:var(--bg-alt);padding:10px 14px;border-radius:0 6px 6px 0;margin:0 0 16px}
+  footer{border-top:1px solid var(--line);padding:24px;color:var(--fg-mut);font-size:13px}
+  .tablewrap{overflow-x:auto}
+  @media(max-width:860px){.layout{flex-direction:column;padding:16px}nav{width:auto;position:static;max-height:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>RepairHub API</h1>
+    <p>Trusted Repair Services Marketplace — Node.js · Express · PostgreSQL</p>
+    <div class="baseurl">
+      <span>Base URL</span>
+      <code>https://repairhubbackend.onrender.com/api</code>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+<nav>
+  <h4>Getting started</h4>
+  <a href="#conventions">Conventions</a>
+  <a href="#health">Health</a>
+  <h4>Auth</h4>
+  <a href="#auth-register">Register</a>
+  <a href="#auth-login">Login</a>
+  <a href="#auth-me">Current user</a>
+  <h4>Categories</h4>
+  <a href="#cat-list">List categories</a>
+  <a href="#cat-create">Create category</a>
+  <h4>Technicians</h4>
+  <a href="#tech-upsert">Create/update profile</a>
+  <a href="#tech-me">My profile</a>
+  <a href="#tech-bank">Verify bank account</a>
+  <a href="#tech-search">Search</a>
+  <a href="#tech-public">Public profile</a>
+  <h4>Geo</h4>
+  <a href="#geo-locate">Locate by IP</a>
+  <a href="#geo-geocode">Geocode</a>
+  <a href="#geo-reverse">Reverse geocode</a>
+  <h4>Requests</h4>
+  <a href="#req-create">Create</a>
+  <a href="#req-mine">My requests</a>
+  <a href="#req-available">Available</a>
+  <a href="#req-get">Detail</a>
+  <a href="#req-cancel">Cancel</a>
+  <h4>Quotations</h4>
+  <a href="#quo-submit">Submit</a>
+  <a href="#quo-list">Compare</a>
+  <a href="#quo-accept">Accept</a>
+  <a href="#quo-withdraw">Withdraw</a>
+  <h4>Bookings</h4>
+  <a href="#bk-mine">My bookings</a>
+  <a href="#bk-get">Detail</a>
+  <a href="#bk-status">Update status</a>
+  <a href="#bk-warranty">Issue warranty</a>
+  <a href="#wr-mine">My warranties</a>
+  <h4>Payments &amp; wallet</h4>
+  <a href="#pay-banks">Banks</a>
+  <a href="#pay-init">Initialize</a>
+  <a href="#pay-verify">Verify</a>
+  <a href="#pay-webhook">Webhook</a>
+  <a href="#pay-mock">Mock checkout</a>
+  <a href="#wal-get">Wallet</a>
+  <a href="#wal-withdraw">Withdraw</a>
+  <h4>Uploads</h4>
+  <a href="#up-sig">Signed upload</a>
+  <h4>Reviews</h4>
+  <a href="#rev-create">Review a repair</a>
+  <h4>Notifications</h4>
+  <a href="#not-list">List</a>
+  <a href="#not-device">Register device</a>
+  <a href="#not-read">Mark read</a>
+  <a href="#realtime">Realtime (Socket.IO)</a>
+  <h4>Admin</h4>
+  <a href="#adm-queue">Verification queue</a>
+  <a href="#adm-verify">Approve / reject</a>
+  <a href="#adm-users">Users</a>
+  <a href="#adm-analytics">Analytics</a>
+</nav>
+
+<main>
+
+<section id="conventions">
+  <h2>Conventions</h2>
+  <ul class="plain">
+    <li><b>Base URL:</b> <code>https://repairhubbackend.onrender.com/api</code> — every endpoint below shows its full URL.</li>
+    <li><b>Auth:</b> send <code>Authorization: Bearer &lt;token&gt;</code>. The token comes from register or login.</li>
+    <li><b>Content type:</b> <code>application/json</code> for all request bodies.</li>
+    <li><b>Errors:</b> always <code>{ "error": "&lt;message&gt;" }</code> with status <code>400</code> validation,
+        <code>401</code> missing/invalid token, <code>403</code> wrong role or not yours, <code>404</code> not found,
+        <code>409</code> duplicate, <code>500</code> server fault.</li>
+    <li><b>Roles:</b> <code>customer</code>, <code>technician</code>, <code>admin</code>. The admin account is seeded from
+        <code>ADMIN_EMAIL</code>/<code>ADMIN_PASSWORD</code>.</li>
+    <li><b>Money:</b> amounts are in naira. Numeric columns return as strings (e.g. <code>"35000.00"</code>) — parse client-side.</li>
+  </ul>
+  <h5>Status lifecycles</h5>
+  <div class="tablewrap">
+  <table>
+    <tr><th>Entity</th><th>Flow</th></tr>
+    <tr><td>Repair request</td><td><code>open → booked → in_progress → completed</code> (or <code>cancelled</code>)</td></tr>
+    <tr><td>Quotation</td><td><code>pending → accepted | rejected | withdrawn</code></td></tr>
+    <tr><td>Booking</td><td><code>scheduled → in_progress → completed</code> (or <code>cancelled</code>)</td></tr>
+    <tr><td>Payment</td><td><code>pending → paid</code> (or <code>refunded</code>)</td></tr>
+  </table>
+  </div>
+</section>
+
+<section id="health">
+  <h2>Health</h2>
+  <details class="ep">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/health</span></span>
+      <span class="role">public</span><span class="sum">Liveness check</span></summary>
+    <div class="body">
+      <h5>200</h5>
+      <pre>{ "status": "ok", "service": "repairhub-api" }</pre>
+    </div>
+  </details>
+</section>
+
+<section id="auth">
+  <h2>Auth</h2>
+
+  <details class="ep" id="auth-register">
+    <summary><span class="m post">POST</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/auth/register</span></span>
+      <span class="role">public</span><span class="sum">Register a customer or technician</span></summary>
+    <div class="body">
+      <p>Body: <code>name</code>*, <code>email</code>*, <code>password</code>* (min 8 chars), <code>phone</code>,
+         <code>role</code> (<code>customer</code> default, or <code>technician</code>).</p>
+      <h5>Request</h5>
+<pre>{ "name": "Ada Customer", "email": "ada@example.com", "password": "password123", "role": "customer" }</pre>
+      <h5>201</h5>
+<pre>{
+  "token": "&lt;jwt&gt;",
+  "user": { "id": 2, "name": "Ada Customer", "email": "ada@example.com",
+            "phone": null, "role": "customer", "created_at": "2026-07-19T09:00:00.000Z" }
+}</pre>
+      <p class="errs"><b>Errors:</b> <code>400</code> missing fields / short password / bad role · <code>409</code> email already registered.</p>
+    </div>
+  </details>
+
+  <details class="ep" id="auth-login">
+    <summary><span class="m post">POST</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/auth/login</span></span>
+      <span class="role">public</span><span class="sum">Log in and receive a JWT</span></summary>
+    <div class="body">
+      <p>Body: <code>email</code>*, <code>password</code>*. Returns the same <code>{ token, user }</code> shape as register.</p>
+      <h5>Request</h5>
+<pre>{ "email": "ada@example.com", "password": "password123" }</pre>
+      <p class="errs"><b>Errors:</b> <code>401</code> invalid credentials.</p>
+    </div>
+  </details>
+
+  <details class="ep" id="auth-me">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/auth/me</span></span>
+      <span class="role">any user</span><span class="sum">Current user</span></summary>
+    <div class="body">
+      <h5>200</h5>
+<pre>{ "user": { "id": 2, "name": "Ada Customer", "email": "ada@example.com",
+            "phone": null, "role": "customer", "created_at": "..." } }</pre>
+    </div>
+  </details>
+</section>
+
+<section id="categories">
+  <h2>Service categories</h2>
+
+  <details class="ep" id="cat-list">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/categories</span></span>
+      <span class="role">public</span><span class="sum">List categories</span></summary>
+    <div class="body">
+      <p>16 categories are seeded (electronics, appliances, furniture, home services, automotive).</p>
+      <h5>200</h5>
+<pre>{ "categories": [ { "id": 1, "name": "Smartphones", "slug": "smartphones" } ] }</pre>
+    </div>
+  </details>
+
+  <details class="ep" id="cat-create">
+    <summary><span class="m post">POST</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/categories</span></span>
+      <span class="role">admin</span><span class="sum">Create a category</span></summary>
+    <div class="body">
+      <p>Body: <code>name</code>*. The slug is derived from the name.</p>
+      <h5>201</h5>
+<pre>{ "category": { "id": 17, "name": "Solar Systems", "slug": "solar-systems" } }</pre>
+    </div>
+  </details>
+</section>
+
+<section id="technicians">
+  <h2>Technicians</h2>
+
+  <details class="ep" id="tech-upsert">
+    <summary><span class="m put">PUT</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/technicians/me</span></span>
+      <span class="role">technician</span><span class="sum">Create or update my profile</span></summary>
+    <div class="body">
+      <p>All fields optional; only provided fields change. <code>category_ids</code> replaces the full set.
+         If <code>lat</code>/<code>lng</code> are omitted the server geocodes <code>address</code>; a brand-new profile
+         with neither falls back to the caller's IP location.</p>
+      <div class="note">New profiles start as <code>verification_status: "pending"</code> — an admin must approve
+        before the technician can see requests or quote.</div>
+      <h5>Request</h5>
+<pre>{
+  "bio": "Phone repair specialist, 5 years experience",
+  "skills": "screen replacement, battery, water damage",
+  "address": "Ikeja, Lagos",
+  "lat": 6.6018, "lng": 3.3515,
+  "service_radius_km": 25,
+  "base_fee": 2000,
+  "id_document_url": "https://res.cloudinary.com/.../id-card.jpg",
+  "is_available": true,
+  "category_ids": [1, 2]
+}</pre>
+      <h5>200</h5>
+<pre>{
+  "profile": {
+    "id": 1, "user_id": 3, "bio": "...", "skills": "...", "address": "Ikeja, Lagos",
+    "lat": 6.6018, "lng": 3.3515, "service_radius_km": 25, "base_fee": "2000.00",
+    "id_document_url": "https://...", "bank_code": null, "account_number": null,
+    "account_name": null, "paystack_recipient_code": null,
+    "verification_status": "pending", "is_available": true,
+    "rating_avg": "0.00", "rating_count": 0, "created_at": "...",
+    "categories": [ { "id": 1, "name": "Smartphones", "slug": "smartphones" } ]
+  }
+}</pre>
+    </div>
+  </details>
+
+  <details class="ep" id="tech-me">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/technicians/me</span></span>
+      <span class="role">technician</span><span class="sum">My profile</span></summary>
+    <div class="body">
+      <p><code>200</code>: <code>{ "profile": { ... } }</code> — same shape as above.
+         <code>400</code> if no profile exists yet.</p>
+    </div>
+  </details>
+
+  <details class="ep" id="tech-bank">
+    <summary><span class="m post">POST</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/technicians/me/bank</span></span>
+      <span class="role">technician</span><span class="sum">Verify bank account for payouts</span></summary>
+    <div class="body">
+      <p>Resolves the account name with Paystack (free) and registers a transfer recipient. Required before
+         <code>POST /wallet/withdraw</code>. Body: <code>bank_code</code>*, <code>account_number</code>* —
+         get codes from <code>GET /payments/banks</code>.</p>
+      <h5>200</h5>
+<pre>{
+  "bank_account": { "id": 1, "bank_code": "058", "account_number": "0123456789",
+                    "account_name": "Tunde Technician" },
+  "verified_via": "paystack",
+  "note": "Account name resolved from the bank — admins compare it with the registered name during verification."
+}</pre>
+    </div>
+  </details>
+
+  <details class="ep" id="tech-search">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/technicians</span></span>
+      <span class="role">public</span><span class="sum">Search technicians</span></summary>
+    <div class="body">
+      <p>Query params (all optional): <code>category</code> (slug), <code>lat</code>, <code>lng</code>,
+         <code>radius_km</code>, <code>q</code> (matches name/skills).</p>
+      <p>Only approved + available technicians are returned. With no <code>lat</code>/<code>lng</code> the search
+         auto-centers on the caller's IP. Results are distance-sorted and filtered by each technician's own
+         <code>service_radius_km</code> (or your <code>radius_km</code> override).</p>
+      <h5>Example</h5>
+<pre>GET https://repairhubbackend.onrender.com/api/technicians?category=smartphones&amp;lat=6.5244&amp;lng=3.3792</pre>
+      <h5>200</h5>
+<pre>{
+  "technicians": [
+    {
+      "id": 1, "name": "Tunde Technician", "phone": "+234...", "bio": "...", "skills": "...",
+      "address": "Ikeja, Lagos", "lat": 6.6018, "lng": 3.3515, "service_radius_km": 25,
+      "base_fee": "2000.00", "verification_status": "approved", "is_available": true,
+      "rating_avg": "5.00", "rating_count": 1, "distance_km": 12.4,
+      "categories": [ { "id": 1, "name": "Smartphones", "slug": "smartphones" } ]
+    }
+  ],
+  "search_center": { "lat": 6.5244, "lng": 3.3792, "city": "Lagos", "source": "ip" }
+}</pre>
+      <p class="errs"><code>search_center.source</code> is <code>"client"</code> (you sent coords) or <code>"ip"</code>;
+         it is <code>null</code> when no center could be determined — then no distance filtering is applied.</p>
+    </div>
+  </details>
+
+  <details class="ep" id="tech-public">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/technicians/:id</span></span>
+      <span class="role">public</span><span class="sum">Public profile</span></summary>
+    <div class="body">
+      <h5>200</h5>
+<pre>{ "technician": { ...profile, "name": "...", "categories": [...],
+    "reviews": [ { "rating": 5, "comment": "...", "created_at": "...", "customer_name": "Ada" } ] } }</pre>
+      <p class="errs"><b>Errors:</b> <code>404</code> if not found.</p>
+    </div>
+  </details>
+</section>
+
+<section id="geo">
+  <h2>Geo — automatic location</h2>
+
+  <details class="ep" id="geo-locate">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/geo/locate</span></span>
+      <span class="role">public</span><span class="sum">Locate the caller by IP</span></summary>
+    <div class="body">
+      <p>City-level location of the caller. Frontends should prefer device GPS and use this as the no-permission fallback.</p>
+      <h5>200</h5>
+<pre>{ "location": { "lat": 6.5244, "lng": 3.3792, "city": "Lagos", "region": "Lagos", "source": "ip" } }</pre>
+      <p class="errs"><b>Errors:</b> <code>503</code> if the IP service is unreachable.</p>
+    </div>
+  </details>
+
+  <details class="ep" id="geo-geocode">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/geo/geocode</span></span>
+      <span class="role">public</span><span class="sum">Address → coordinates</span></summary>
+    <div class="body">
+      <h5>Example</h5>
+<pre>GET https://repairhubbackend.onrender.com/api/geo/geocode?q=Yaba Lagos</pre>
+      <h5>200</h5>
+<pre>{ "location": { "lat": 6.5115, "lng": 3.37,
+                "display_name": "Yaba, ... Lagos, Nigeria", "source": "geocoded" } }</pre>
+      <p class="errs"><b>Errors:</b> <code>400</code> missing <code>q</code> · <code>404</code> address not found.</p>
+    </div>
+  </details>
+
+  <details class="ep" id="geo-reverse">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/geo/reverse</span></span>
+      <span class="role">public</span><span class="sum">Coordinates → address</span></summary>
+    <div class="body">
+      <h5>Example</h5>
+<pre>GET https://repairhubbackend.onrender.com/api/geo/reverse?lat=6.5115&amp;lng=3.37</pre>
+      <p class="errs"><b>Errors:</b> <code>400</code> missing <code>lat</code>/<code>lng</code> ·
+         <code>404</code> no address for those coordinates.</p>
+    </div>
+  </details>
+</section>
+
+<section id="requests">
+  <h2>Repair requests</h2>
+
+  <details class="ep" id="req-create">
+    <summary><span class="m post">POST</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/requests</span></span>
+      <span class="role">customer</span><span class="sum">Raise a repair request</span></summary>
+    <div class="body">
+      <p>Body: <code>category_id</code>*, <code>title</code>*, <code>description</code>,
+         <code>photos</code> (array of URLs), <code>address</code>, <code>lat</code>, <code>lng</code>.
+         Location auto-resolves (GPS &gt; geocoded address &gt; IP). Verified technicians serving the category
+         are notified immediately.</p>
+      <h5>Request</h5>
+<pre>{
+  "category_id": 1,
+  "title": "Cracked iPhone 12 screen",
+  "description": "Dropped it, screen shattered but phone still works.",
+  "photos": ["https://res.cloudinary.com/.../crack1.jpg"],
+  "address": "Yaba, Lagos"
+}</pre>
+      <h5>201</h5>
+<pre>{
+  "request": {
+    "id": 1, "customer_id": 2, "category_id": 1, "title": "Cracked iPhone 12 screen",
+    "description": "...", "photos": ["https://..."], "address": "Yaba, Lagos",
+    "lat": 6.5115, "lng": 3.37, "status": "open", "created_at": "..."
+  },
+  "location_source": "geocoded"
+}</pre>
+      <p class="errs"><b>Errors:</b> <code>400</code> missing/unknown category, non-array <code>photos</code>.</p>
+    </div>
+  </details>
+
+  <details class="ep" id="req-mine">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/requests/mine</span></span>
+      <span class="role">customer</span><span class="sum">My requests</span></summary>
+    <div class="body">
+      <h5>200</h5>
+<pre>{ "requests": [ { ...request, "category_name": "Smartphones" } ] }   // newest first</pre>
+    </div>
+  </details>
+
+  <details class="ep" id="req-available">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/requests/available</span></span>
+      <span class="role">technician</span><span class="sum">Requests I can quote on</span></summary>
+    <div class="body">
+      <p>Open requests in the technician's categories, within their service radius, that they have not already
+         quoted. Each includes <code>distance_km</code> (null if either side lacks coords).</p>
+      <p class="errs"><b>Errors:</b> <code>403</code> if the profile is not yet approved.</p>
+    </div>
+  </details>
+
+  <details class="ep" id="req-get">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/requests/:id</span></span>
+      <span class="role">owner · technicians · admin</span><span class="sum">Request detail</span></summary>
+    <div class="body">
+      <p><code>200</code>: <code>{ "request": { ...with category_name } }</code>.
+         Customers can only view their own (<code>403</code> otherwise).</p>
+    </div>
+  </details>
+
+  <details class="ep" id="req-cancel">
+    <summary><span class="m patch">PATCH</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/requests/:id/cancel</span></span>
+      <span class="role">customer</span><span class="sum">Cancel a request</span></summary>
+    <div class="body">
+      <p>Only while still <code>open</code>. <code>200</code>: <code>{ "request": { ..., "status": "cancelled" } }</code>.</p>
+      <p class="errs"><b>Errors:</b> <code>400</code> if not found, not yours, or already booked/closed.</p>
+    </div>
+  </details>
+</section>
+
+<section id="quotations">
+  <h2>Quotations</h2>
+
+  <details class="ep" id="quo-submit">
+    <summary><span class="m post">POST</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/requests/:id/quotations</span></span>
+      <span class="role">technician</span><span class="sum">Submit a quote</span></summary>
+    <div class="body">
+      <p>One quote per technician per request. Body: <code>amount</code>*, <code>message</code>,
+         <code>estimated_days</code>. The customer is notified.</p>
+      <h5>201</h5>
+<pre>{ "quotation": { "id": 1, "request_id": 1, "technician_id": 1, "amount": "35000.00",
+                 "message": "Original screen, same-day fix", "estimated_days": 1,
+                 "status": "pending", "created_at": "..." } }</pre>
+      <p class="errs"><b>Errors:</b> <code>400</code> non-positive amount or request no longer open ·
+         <code>403</code> unapproved · <code>409</code> already quoted.</p>
+    </div>
+  </details>
+
+  <details class="ep" id="quo-list">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/requests/:id/quotations</span></span>
+      <span class="role">customer</span><span class="sum">Compare quotes</span></summary>
+    <div class="body">
+      <p>Sorted cheapest first, with the technician's reputation attached.</p>
+      <h5>200</h5>
+<pre>{ "quotations": [ { "id": 1, "amount": "35000.00", "message": "...", "estimated_days": 1,
+                    "status": "pending", "technician_name": "Tunde Technician",
+                    "rating_avg": "5.00", "rating_count": 1, "base_fee": "2000.00" } ] }</pre>
+    </div>
+  </details>
+
+  <details class="ep" id="quo-accept">
+    <summary><span class="m post">POST</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/quotations/:id/accept</span></span>
+      <span class="role">customer</span><span class="sum">Accept a quote → booking</span></summary>
+    <div class="body">
+      <p>Body: <code>scheduled_at</code> (ISO datetime, optional). Accepting marks this quote <code>accepted</code>,
+         auto-rejects all other pending quotes, sets the request to <code>booked</code>, creates the booking,
+         notifies the technician, and schedules an appointment reminder (1 hour before <code>scheduled_at</code>)
+         for both parties.</p>
+      <h5>201</h5>
+<pre>{ "booking": { "id": 1, "request_id": 1, "quotation_id": 1, "customer_id": 2, "technician_id": 1,
+               "scheduled_at": "2026-07-20T10:00:00.000Z", "status": "scheduled",
+               "completed_at": null, "created_at": "..." } }</pre>
+      <p class="errs"><b>Errors:</b> <code>403</code> not your request · <code>400</code> request already booked
+         or quote no longer pending.</p>
+    </div>
+  </details>
+
+  <details class="ep" id="quo-withdraw">
+    <summary><span class="m post">POST</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/quotations/:id/withdraw</span></span>
+      <span class="role">technician</span><span class="sum">Withdraw my quote</span></summary>
+    <div class="body">
+      <p>Only while <code>pending</code>. <code>200</code>: <code>{ "quotation": { ..., "status": "withdrawn" } }</code>.</p>
+    </div>
+  </details>
+</section>
+
+<section id="bookings">
+  <h2>Bookings &amp; warranties</h2>
+
+  <details class="ep" id="bk-mine">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/bookings/mine</span></span>
+      <span class="role">customer · technician</span><span class="sum">My bookings</span></summary>
+    <div class="body">
+      <h5>200</h5>
+<pre>{ "bookings": [ { ...booking, "title": "...", "description": "...", "category_name": "...",
+                  "customer_name": "...", "technician_name": "...", "quoted_amount": "35000.00" } ] }</pre>
+    </div>
+  </details>
+
+  <details class="ep" id="bk-get">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/bookings/:id</span></span>
+      <span class="role">its parties · admin</span><span class="sum">Booking detail</span></summary>
+    <div class="body">
+      <h5>200</h5>
+<pre>{
+  "booking": { "id": 1, "status": "completed", "title": "...", "quoted_amount": "35000.00" },
+  "job_updates": [ { "id": 1, "status": "in_progress", "note": "Screen ordered", "created_at": "..." } ],
+  "warranty": { "id": 1, "duration_days": 30, "expires_at": "...", "terms": "..." },
+  "payment": { "reference": "RH-1-...", "amount": "35000.00", "status": "paid", "paid_at": "..." }
+}</pre>
+      <p class="errs"><code>warranty</code> and <code>payment</code> are <code>null</code> until they exist.</p>
+    </div>
+  </details>
+
+  <details class="ep" id="bk-status">
+    <summary><span class="m patch">PATCH</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/bookings/:id/status</span></span>
+      <span class="role">its technician</span><span class="sum">Update job status</span></summary>
+    <div class="body">
+      <p>Body: <code>status</code>* (<code>in_progress</code> or <code>completed</code>), <code>note</code>.
+         Appends a job update, syncs the repair request status, and notifies the customer.
+         <code>completed</code> also stamps <code>completed_at</code>.</p>
+      <p class="errs"><b>Errors:</b> <code>400</code> if already completed/cancelled.</p>
+    </div>
+  </details>
+
+  <details class="ep" id="bk-warranty">
+    <summary><span class="m post">POST</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/bookings/:id/warranty</span></span>
+      <span class="role">its technician</span><span class="sum">Issue a warranty</span></summary>
+    <div class="body">
+      <p>After completion. Body: <code>duration_days</code>* (≥1), <code>terms</code>. Notifies the customer and
+         schedules an expiry reminder 7 days before the warranty ends.</p>
+      <h5>201</h5>
+<pre>{ "warranty": { "id": 1, "booking_id": 1, "duration_days": 30, "expires_at": "...",
+                "terms": "...", "created_at": "..." } }</pre>
+      <p class="errs"><b>Errors:</b> <code>400</code> booking not completed · <code>409</code> warranty already issued.</p>
+    </div>
+  </details>
+
+  <details class="ep" id="wr-mine">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/warranties/mine</span></span>
+      <span class="role">customer</span><span class="sum">My warranty history</span></summary>
+    <div class="body">
+      <h5>200</h5>
+<pre>{ "warranties": [ { ...warranty, "completed_at": "...", "title": "...", "category_name": "..." } ] }</pre>
+    </div>
+  </details>
+</section>
+
+<section id="payments">
+  <h2>Payments &amp; wallet</h2>
+
+  <details class="ep" id="pay-banks">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/payments/banks</span></span>
+      <span class="role">any user</span><span class="sum">Bank list and codes</span></summary>
+    <div class="body">
+      <h5>200</h5>
+<pre>{ "banks": [ { "name": "GTBank", "code": "058" } ], "mock_mode": false }</pre>
+    </div>
+  </details>
+
+  <details class="ep" id="pay-init">
+    <summary><span class="m post">POST</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/payments/bookings/:id/initialize</span></span>
+      <span class="role">its customer</span><span class="sum">Start checkout</span></summary>
+    <div class="body">
+      <p>Only after the technician marks the repair <code>completed</code>. Computes the commission split and
+         creates a pending payment.</p>
+      <h5>201</h5>
+<pre>{ "reference": "RH-1-1752900000000",
+  "authorization_url": "https://checkout.paystack.com/...",
+  "mock_mode": false, "amount": 35000 }</pre>
+      <p>Redirect the user to <code>authorization_url</code> to pay. In mock mode the URL points at the built-in
+         mock checkout.</p>
+      <p class="errs"><b>Errors:</b> <code>400</code> not completed yet or already paid.</p>
+    </div>
+  </details>
+
+  <details class="ep" id="pay-verify">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/payments/verify/:reference</span></span>
+      <span class="role">its customer</span><span class="sum">Confirm a payment</span></summary>
+    <div class="body">
+      <p>Confirms with Paystack; on success marks the payment <code>paid</code>, credits the technician's wallet
+         with <code>amount − commission</code>, and notifies both sides. Idempotent — verifying an already-paid
+         reference returns it unchanged.</p>
+      <h5>200</h5>
+<pre>{ "payment": { "id": 1, "booking_id": 1, "amount": "35000.00", "commission": "3500.00",
+               "technician_earnings": "31500.00", "reference": "RH-1-...",
+               "status": "paid", "paid_at": "..." } }</pre>
+    </div>
+  </details>
+
+  <details class="ep" id="pay-webhook">
+    <summary><span class="m post">POST</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/payments/webhook</span></span>
+      <span class="role">Paystack servers</span><span class="sum">Payment webhook</span></summary>
+    <div class="body">
+      <p>Set this URL in your Paystack dashboard. Validates the <code>x-paystack-signature</code> HMAC and settles
+         <code>charge.success</code> events — payment completes even if the customer never returns to the app.</p>
+      <h5>200</h5>
+<pre>{ "received": true }</pre>
+    </div>
+  </details>
+
+  <details class="ep" id="pay-mock">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/payments/mock-checkout/:reference</span></span>
+      <span class="role">mock mode only</span><span class="sum">Stand-in checkout page</span></summary>
+    <div class="body">
+      <p>Tells you which verify call completes the payment. Available when no Paystack keys are configured.</p>
+    </div>
+  </details>
+
+  <details class="ep" id="wal-get">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/wallet</span></span>
+      <span class="role">any user</span><span class="sum">Balance and transactions</span></summary>
+    <div class="body">
+      <h5>200</h5>
+<pre>{ "balance": 31500,
+  "transactions": [ { "amount": "31500.00", "type": "credit",
+                      "description": "Earnings for \"...\" (ref RH-1-...)", "created_at": "..." } ] }</pre>
+    </div>
+  </details>
+
+  <details class="ep" id="wal-withdraw">
+    <summary><span class="m post">POST</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/wallet/withdraw</span></span>
+      <span class="role">technician</span><span class="sum">Withdraw earnings</span></summary>
+    <div class="body">
+      <p>Body: <code>amount</code>*. Initiates a Paystack Transfer to the verified bank account and debits the wallet.</p>
+      <h5>200</h5>
+<pre>{ "message": "Withdrawal processed", "transfer_code": "TRF_...", "balance": 21500 }</pre>
+      <p class="errs"><b>Errors:</b> <code>400</code> no verified bank account, or insufficient balance.</p>
+    </div>
+  </details>
+</section>
+
+<section id="uploads">
+  <h2>Uploads</h2>
+
+  <details class="ep" id="up-sig">
+    <summary><span class="m post">POST</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/uploads/signature</span></span>
+      <span class="role">any user</span><span class="sum">Signed direct-to-Cloudinary upload</span></summary>
+    <div class="body">
+      <p>Returns signed parameters for a <b>direct-to-Cloudinary</b> upload — the file never passes through this API.</p>
+      <h5>200</h5>
+<pre>{
+  "mock_mode": false, "cloud_name": "your-cloud", "api_key": "1234...",
+  "timestamp": 1752900000, "folder": "repairhub", "signature": "sha1hex...",
+  "upload_url": "https://api.cloudinary.com/v1_1/your-cloud/auto/upload"
+}</pre>
+      <p>Client flow: <code>POST</code> the file plus <code>api_key</code>, <code>timestamp</code>,
+         <code>folder</code>, <code>signature</code> to <code>upload_url</code>, then send Cloudinary's returned
+         <code>secure_url</code> to this API (as request <code>photos</code> or profile <code>id_document_url</code>).
+         Without Cloudinary keys the response has <code>mock_mode: true</code> and a hint message.</p>
+    </div>
+  </details>
+</section>
+
+<section id="reviews">
+  <h2>Reviews</h2>
+
+  <details class="ep" id="rev-create">
+    <summary><span class="m post">POST</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/reviews/bookings/:id</span></span>
+      <span class="role">its customer</span><span class="sum">Review a completed repair</span></summary>
+    <div class="body">
+      <p>One review per booking. Body: <code>rating</code>* (integer 1–5), <code>comment</code>.
+         Updates the technician's aggregate rating and notifies them.</p>
+      <h5>201</h5>
+<pre>{ "review": { "id": 1, "booking_id": 1, "rating": 5,
+              "comment": "Fast and professional!", "created_at": "..." } }</pre>
+      <p class="errs"><b>Errors:</b> <code>400</code> invalid rating or booking not completed ·
+         <code>409</code> already reviewed.</p>
+    </div>
+  </details>
+</section>
+
+<section id="notifications">
+  <h2>Notifications</h2>
+
+  <details class="ep" id="not-list">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/notifications</span></span>
+      <span class="role">any user</span><span class="sum">List my notifications</span></summary>
+    <div class="body">
+      <h5>200</h5>
+<pre>{ "notifications": [ { "id": 1, "type": "quotation_received", "title": "New quotation received",
+                       "body": "...", "is_read": false, "created_at": "..." } ] }</pre>
+      <h5>Notification types</h5>
+      <p><code>new_request</code>, <code>quotation_received</code>, <code>quotation_accepted</code>,
+         <code>job_status</code>, <code>warranty_issued</code>, <code>payment_confirmed</code>,
+         <code>payment_released</code>, <code>payout</code>, <code>review_received</code>,
+         <code>verification</code>, <code>appointment_reminder</code>, <code>warranty_reminder</code>.</p>
+    </div>
+  </details>
+
+  <details class="ep" id="not-device">
+    <summary><span class="m post">POST</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/notifications/devices</span></span>
+      <span class="role">any user</span><span class="sum">Register device for push</span></summary>
+    <div class="body">
+      <p>Body: <code>token</code>* (FCM device token), <code>platform</code> (<code>android</code> default /
+         <code>ios</code> / <code>web</code>). Re-registering a token moves it to the current user.</p>
+      <h5>201</h5>
+<pre>{ "device": { ... } }</pre>
+    </div>
+  </details>
+
+  <details class="ep" id="not-read">
+    <summary><span class="m patch">PATCH</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/notifications/:id/read</span></span>
+      <span class="role">any user</span><span class="sum">Mark read · and /read-all</span></summary>
+    <div class="body">
+      <p>Also: <code>PATCH https://repairhubbackend.onrender.com/api/notifications/read-all</code></p>
+      <h5>200</h5>
+<pre>// single — the updated notification
+// read-all
+{ "message": "All notifications marked as read" }</pre>
+    </div>
+  </details>
+
+  <details class="ep" id="realtime">
+    <summary><span class="m get">WS</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com</span></span>
+      <span class="role">Socket.IO</span><span class="sum">Realtime notifications</span></summary>
+    <div class="body">
+      <p>Connect on the same host with the JWT:</p>
+<pre>import { io } from 'socket.io-client';
+const socket = io('https://repairhubbackend.onrender.com', { auth: { token } });
+socket.on('notification', (n) =&gt; console.log(n)); // same shape as GET /notifications rows</pre>
+      <p>Every notification above is also pushed instantly to the user's private room — new quotes, booking
+         status changes, payments and reminders appear without polling.</p>
+    </div>
+  </details>
+</section>
+
+<section id="admin">
+  <h2>Admin</h2>
+  <p class="lead">All admin endpoints require the <code>admin</code> role (<code>403</code> otherwise).</p>
+
+  <details class="ep" id="adm-queue">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/admin/technicians</span></span>
+      <span class="role">admin</span><span class="sum">Verification queue</span></summary>
+    <div class="body">
+      <h5>Example</h5>
+<pre>GET https://repairhubbackend.onrender.com/api/admin/technicians?status=pending</pre>
+      <p><code>status</code> may be <code>pending</code> (default), <code>approved</code>, or <code>rejected</code>.
+         Returns full profiles including <code>id_document_url</code>, <code>account_name</code>, and the user's
+         <code>name</code>/<code>email</code>/<code>phone</code> so the admin can cross-check identity before approving.</p>
+    </div>
+  </details>
+
+  <details class="ep" id="adm-verify">
+    <summary><span class="m patch">PATCH</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/admin/technicians/:id/verify</span></span>
+      <span class="role">admin</span><span class="sum">Approve or reject</span></summary>
+    <div class="body">
+      <p>Body: <code>{ "decision": "approved" }</code> or <code>"rejected"</code>. The technician is notified.</p>
+      <h5>200</h5>
+<pre>{ "profile": { ..., "verification_status": "approved" } }</pre>
+    </div>
+  </details>
+
+  <details class="ep" id="adm-users">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/admin/users</span></span>
+      <span class="role">admin</span><span class="sum">List all users</span></summary>
+    <div class="body">
+      <h5>200</h5>
+<pre>{ "users": [ { "id": 1, "name": "...", "email": "...", "phone": null,
+               "role": "customer", "created_at": "..." } ] }</pre>
+    </div>
+  </details>
+
+  <details class="ep" id="adm-analytics">
+    <summary><span class="m get">GET</span>
+      <span class="url"><span class="b">https://repairhubbackend.onrender.com/api</span><span class="p">/admin/analytics</span></span>
+      <span class="role">admin</span><span class="sum">Platform analytics</span></summary>
+    <div class="body">
+      <h5>200</h5>
+<pre>{
+  "counts": { "customers": 1, "technicians_total": 1, "technicians_approved": 1,
+              "repair_requests": 1, "bookings": 1, "jobs_completed": 1 },
+  "revenue": { "gross": 35000, "platform_commission": 3500 },
+  "top_categories": [ { "name": "Smartphones", "requests": 1 } ]
+}</pre>
+    </div>
+  </details>
+</section>
+
+</main>
+</div>
+
+<footer>
+  <div class="wrap">
+    RepairHub API · <code>https://repairhubbackend.onrender.com/api</code> ·
+    Ready-to-run examples live in <code>api-examples.http</code> (VS Code REST Client).
+  </div>
+</footer>
+
+</body>
+</html>

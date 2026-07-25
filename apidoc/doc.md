@@ -6,7 +6,7 @@ Complete reference for every endpoint of the RepairHub backend
 
 ## Conventions
 
-- **Base URL:** `http://localhost:4000/api` (all paths below are relative to this)
+- **Base URL:** `https://repairhubbackend.onrender.com/api` (all paths below are relative to this)
 - **Auth:** send `Authorization: Bearer <token>` — the token comes from register/login.
 - **Content type:** `application/json` for all request bodies.
 - **Errors:** every error is `{ "error": "<message>" }` with an appropriate status:
@@ -426,7 +426,7 @@ Connect on the same port with the JWT:
 
 ```js
 import { io } from 'socket.io-client';
-const socket = io('http://localhost:4000', { auth: { token } });
+const socket = io('https://repairhubbackend.onrender.com', { auth: { token } });
 socket.on('notification', (n) => console.log(n)); // same shape as GET /notifications rows
 ```
 

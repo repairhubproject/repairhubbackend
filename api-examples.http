@@ -1,8 +1,12 @@
 ### RepairHub API — runnable examples for every endpoint (VS Code REST Client format)
-### Full documentation (shapes, errors, lifecycles): api/doc.md
+### Full documentation (shapes, errors, lifecycles): apidoc/doc.md
+###   live reference: https://repairhubbackend.onrender.com/
 ### Replace {{token}} values with real JWTs from the auth responses.
 
-@base = http://localhost:4000/api
+@base = https://repairhubbackend.onrender.com/api
+
+### Socket.IO (realtime notifications) connects to the host without /api:
+###   io('https://repairhubbackend.onrender.com', { auth: { token } })
 
 ### Health check
 GET {{base}}/health
